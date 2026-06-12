@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thoughtful Living - Habit Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --glass-highlight: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.4);
+            --text-primary: #f0f0f0;
+            --text-secondary: #555555;
+            --accent-primary: #e0e0e0;
+            --accent-secondary: #888888;
+            --accent-gradient: linear-gradient(135deg, #e0e0e0, #888888);
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --frost-blur: 40px;
+            --frost-saturate: 160%;
+            --card-radius: 20px;
+            --tile-radius: 14px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #eaeaea;
+            --glass-bg: rgba(0, 0, 0, 0.03);
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --glass-highlight: rgba(255, 255, 255, 0.5);
+            --glass-shadow: rgba(0, 0, 0, 0.04);
+            --text-primary: #111111;
+            --text-secondary: #888888;
+            --accent-primary: #1a1a1a;
+            --accent-secondary: #555555;
+            --accent-gradient: linear-gradient(135deg, #1a1a1a, #555555);
+            --frost-blur: 30px;
+            --frost-saturate: 140%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        .bg-texture {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(0,0,0,0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0,0,0,0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .frosted-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+            -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 2px 16px var(--glass-shadow),
+                inset 0 1px 0 var(--glass-highlight);
+            transition: all 0.3s ease;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Compact Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--text-primary);
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 1px;
+        }
+
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+            -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 0 var(--glass-highlight);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08);
+            background: var(--glass-highlight);
+        }
+
+        /* Pinned Horizontal Stats - Small Adjacent Tiles */
+        .stats-pinned {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+            padding: 2px;
+        }
+
+        .stat-tile {
+            flex: 1;
+            padding: 12px 8px;
+            border-radius: var(--tile-radius);
+            text-align: center;
+            min-width: 0;
+        }
+
+        .stat-tile-value {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .stat-tile-label {
+            font-size: 9px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Add Habit */
+        .add-habit-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--card-radius);
+            border: 1px dashed var(--glass-border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .add-habit-btn:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: var(--glass-bg);
+        }
+
+        /* Habits */
+        .habits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .habit-card {
+            border-radius: var(--card-radius);
+            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .habit-card.completed {
+            opacity: 0.55;
+        }
+
+        .habit-card.completed .habit-title {
+            text-decoration: line-through;
+            opacity: 0.4;
+        }
+
+        .habit-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .habit-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: 1.5px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+            background: var(--glass-bg);
+            color: transparent;
+            font-size: 13px;
+        }
+
+        .habit-checkbox:hover {
+            border-color: var(--text-primary);
+        }
+
+        .habit-checkbox.checked {
+            background: var(--accent-gradient);
+            border-color: transparent;
+            color: var(--bg-primary);
+        }
+
+        .habit-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .habit-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .habit-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .habit-streak {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-weight: 600;
+            color: var(--warning);
+        }
+
+        .habit-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .habit-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: none;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            border: 1px solid var(--glass-border);
+            font-size: 14px;
+        }
+
+        .habit-action-btn:hover {
+            background: var(--glass-highlight);
+            color: var(--text-primary);
+        }
+
+        .habit-action-btn.delete:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .habit-progress {
+            height: 3px;
+            background: var(--bg-secondary);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .habit-progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Subtasks */
+        .subtasks-container {
+            margin-left: 36px;
+            padding-left: 12px;
+            border-left: 1px solid var(--glass-border);
+        }
+
+        .subtask-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            transition: all 0.2s ease;
+        }
+
+        .subtask-item:hover {
+            padding-left: 3px;
+        }
+
+        .subtask-checkbox {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1.5px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            font-size: 10px;
+            color: transparent;
+        }
+
+        .subtask-checkbox.checked {
+            background: var(--accent-gradient);
+            border-color: transparent;
+            color: var(--bg-primary);
+        }
+
+        .subtask-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .subtask-text.completed {
+            text-decoration: line-through;
+            opacity: 0.35;
+        }
+
+        .add-subtask {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 6px 0;
+        }
+
+        .add-subtask input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--glass-border);
+            padding: 4px 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .add-subtask input:focus {
+            border-bottom-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        .add-subtask-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: none;
+            background: var(--accent-gradient);
+            color: var(--bg-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            font-weight: 300;
+            flex-shrink: 0;
+        }
+
+        .add-subtask-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+            -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 28px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 
+                0 20px 40px var(--glass-shadow),
+                inset 0 1px 0 var(--glass-highlight);
+            transform: scale(0.95) translateY(16px);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input:focus {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: var(--bg-primary);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-highlight);
+            color: var(--text-primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .empty-state-sub {
+            font-size: 13px;
+            opacity: 0.6;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .habit-card {
+            animation: slideIn 0.35s ease forwards;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .habit-checkbox.checked {
+            animation: pulse 0.25s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 12px;
+            }
+
+            .stats-pinned {
+                gap: 6px;
+            }
+
+            .stat-tile {
+                padding: 10px 6px;
+            }
+
+            .stat-tile-value {
+                font-size: 20px;
+            }
+
+            .stat-tile-label {
+                font-size: 8px;
+                letter-spacing: 0.5px;
+            }
+
+            .header {
+                margin-bottom: 12px;
+            }
+
+            .habit-card {
+                padding: 14px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 2px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="bg-texture"></div>
+
+    <div class="app-container">
+        <!-- Compact Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">◐</div>
+                <div>
+                    <div class="logo-text">Thoughtful Living</div>
+                    <div class="logo-subtitle">Mindful Habits</div>
+                </div>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle theme">◑</button>
+        </div>
+
+        <!-- Pinned Horizontal Stats -->
+        <div class="stats-pinned frosted-glass" id="statsPinned">
+            <div class="stat-tile">
+                <div class="stat-tile-value" id="totalHabits">0</div>
+                <div class="stat-tile-label">Active</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-tile-value" id="completedToday">0</div>
+                <div class="stat-tile-label">Done</div>
+            </div>
+            <div class="stat-tile">
+                <div class="stat-tile-value" id="currentStreak">0</div>
+                <div class="stat-tile-label">Streak</div>
+            </div>
+        </div>
+
+        <!-- Add Habit -->
+        <button class="add-habit-btn frosted-glass" id="addHabitBtn">
+            <span style="font-size: 18px; font-weight: 300;">+</span>
+            <span>Add New Habit</span>
+        </button>
+
+        <!-- Habits List -->
+        <div class="habits-list" id="habitsList">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-state-icon">◯</div>
+                <div class="empty-state-text">Begin with intention</div>
+                <div class="empty-state-sub">Create your first mindful habit</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-title">New Habit</div>
+            <div class="form-group">
+                <label class="form-label">Habit Name</label>
+                <input type="text" class="form-input" id="habitName" placeholder="e.g., Morning Meditation">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Initial Sub-tasks (optional)</label>
+                <input type="text" class="form-input" id="subtasksInput" placeholder="e.g., Find quiet spot, Set timer, Focus on breath">
+                <small style="color: var(--text-secondary); font-size: 11px; margin-top: 4px; display: block;">Separate with commas</small>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveBtn">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let habits = JSON.parse(localStorage.getItem('thoughtfulLivingHabits')) || [];
+        let currentTheme = localStorage.getItem('thoughtfulLivingTheme') || 'dark';
+
+        const habitsList = document.getElementById('habitsList');
+        const emptyState = document.getElementById('emptyState');
+        const addHabitBtn = document.getElementById('addHabitBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const habitNameInput = document.getElementById('habitName');
+        const subtasksInput = document.getElementById('subtasksInput');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const totalHabitsEl = document.getElementById('totalHabits');
+        const completedTodayEl = document.getElementById('completedToday');
+        const currentStreakEl = document.getElementById('currentStreak');
+
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        themeToggle.textContent = currentTheme === 'light' ? '◐' : '◑';
+        renderHabits();
+        updateStats();
+
+        themeToggle.addEventListener('click', () => {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem('thoughtfulLivingTheme', currentTheme);
+            themeToggle.textContent = currentTheme === 'light' ? '◐' : '◑';
+        });
+
+        addHabitBtn.addEventListener('click', () => {
+            modalOverlay.classList.add('active');
+            habitNameInput.focus();
+        });
+
+        cancelBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            habitNameInput.value = '';
+            subtasksInput.value = '';
+        }
+
+        saveBtn.addEventListener('click', () => {
+            const name = habitNameInput.value.trim();
+            if (!name) return;
+
+            const subtasksText = subtasksInput.value.trim();
+            const subtasks = subtasksText 
+                ? subtasksText.split(',').map(s => ({
+                    id: Date.now() + Math.random(),
+                    text: s.trim(),
+                    completed: false
+                })).filter(s => s.text)
+                : [];
+
+            const habit = {
+                id: Date.now(),
+                name,
+                completed: false,
+                streak: 0,
+                lastCompleted: null,
+                subtasks,
+                createdAt: new Date().toISOString()
+            };
+
+            habits.push(habit);
+            saveHabits();
+            renderHabits();
+            updateStats();
+            closeModal();
+        });
+
+        habitNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') saveBtn.click();
+        });
+
+        function renderHabits() {
+            if (habits.length === 0) {
+                habitsList.innerHTML = '';
+                habitsList.appendChild(emptyState);
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            habitsList.innerHTML = '';
+
+            habits.forEach((habit, index) => {
+                const card = createHabitCard(habit, index);
+                habitsList.appendChild(card);
+            });
+        }
+
+        function createHabitCard(habit, index) {
+            const div = document.createElement('div');
+            div.className = `habit-card frosted-glass ${habit.completed ? 'completed' : ''}`;
+            div.style.animationDelay = `${index * 0.04}s`;
+
+            const subtasksHtml = habit.subtasks.length > 0 
+                ? `<div class="subtasks-container">
+                    ${habit.subtasks.map(st => `
+                        <div class="subtask-item">
+                            <div class="subtask-checkbox ${st.completed ? 'checked' : ''}" data-habit="${habit.id}" data-subtask="${st.id}">
+                                ${st.completed ? '✓' : ''}
+                            </div>
+                            <div class="subtask-text ${st.completed ? 'completed' : ''}">${escapeHtml(st.text)}</div>
+                        </div>
+                    `).join('')}
+                    <div class="add-subtask">
+                        <input type="text" placeholder="Add sub-task..." data-habit="${habit.id}">
+                        <button class="add-subtask-btn" data-habit="${habit.id}">+</button>
+                    </div>
+                   </div>`
+                : `<div class="subtasks-container">
+                    <div class="add-subtask">
+                        <input type="text" placeholder="Add sub-task..." data-habit="${habit.id}">
+                        <button class="add-subtask-btn" data-habit="${habit.id}">+</button>
+                    </div>
+                   </div>`;
+
+            const progressPercent = habit.subtasks.length > 0 
+                ? Math.round((habit.subtasks.filter(s => s.completed).length / habit.subtasks.length) * 100)
+                : (habit.completed ? 100 : 0);
+
+            div.innerHTML = `
+                <div class="habit-progress">
+                    <div class="habit-progress-bar" style="width: ${progressPercent}%"></div>
+                </div>
+                <div class="habit-header">
+                    <div class="habit-checkbox ${habit.completed ? 'checked' : ''}" data-id="${habit.id}">
+                        ${habit.completed ? '✓' : ''}
+                    </div>
+                    <div class="habit-info">
+                        <div class="habit-title">${escapeHtml(habit.name)}</div>
+                        <div class="habit-meta">
+                            <span class="habit-streak">◐ ${habit.streak}d</span>
+                            <span>${habit.subtasks.length} sub</span>
+                        </div>
+                    </div>
+                    <div class="habit-actions">
+                        <button class="habit-action-btn delete" data-id="${habit.id}" title="Delete">×</button>
+                    </div>
+                </div>
+                ${subtasksHtml}
+            `;
+
+            const checkbox = div.querySelector('.habit-checkbox');
+            checkbox.addEventListener('click', () => toggleHabit(habit.id));
+
+            const deleteBtn = div.querySelector('.habit-action-btn.delete');
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteHabit(habit.id);
+            });
+
+            div.querySelectorAll('.subtask-checkbox').forEach(cb => {
+                cb.addEventListener('click', () => {
+                    const habitId = parseInt(cb.dataset.habit);
+                    const subtaskId = parseFloat(cb.dataset.subtask);
+                    toggleSubtask(habitId, subtaskId);
+                });
+            });
+
+            const addSubtaskBtn = div.querySelector('.add-subtask-btn');
+            const subtaskInput = div.querySelector('.add-subtask input');
+
+            addSubtaskBtn.addEventListener('click', () => {
+                const text = subtaskInput.value.trim();
+                if (text) {
+                    addSubtask(habit.id, text);
+                    subtaskInput.value = '';
+                }
+            });
+
+            subtaskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addSubtaskBtn.click();
+            });
+
+            return div;
+        }
+
+        function toggleHabit(id) {
+            const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+
+            habit.completed = !habit.completed;
+
+            if (habit.completed) {
+                const today = new Date().toDateString();
+                if (habit.lastCompleted !== today) {
+                    habit.streak++;
+                    habit.lastCompleted = today;
+                }
+            } else {
+                habit.streak = Math.max(0, habit.streak - 1);
+            }
+
+            saveHabits();
+            renderHabits();
+            updateStats();
+        }
+
+        function toggleSubtask(habitId, subtaskId) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            const subtask = habit.subtasks.find(s => s.id === subtaskId);
+            if (subtask) {
+                subtask.completed = !subtask.completed;
+
+                if (habit.subtasks.length > 0 && habit.subtasks.every(s => s.completed)) {
+                    if (!habit.completed) {
+                        habit.completed = true;
+                        const today = new Date().toDateString();
+                        if (habit.lastCompleted !== today) {
+                            habit.streak++;
+                            habit.lastCompleted = today;
+                        }
+                    }
+                } else if (habit.subtasks.some(s => !s.completed)) {
+                    habit.completed = false;
+                }
+
+                saveHabits();
+                renderHabits();
+                updateStats();
+            }
+        }
+
+        function addSubtask(habitId, text) {
+            const habit = habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            habit.subtasks.push({
+                id: Date.now() + Math.random(),
+                text,
+                completed: false
+            });
+
+            saveHabits();
+            renderHabits();
+        }
+
+        function deleteHabit(id) {
+            if (confirm('Delete this habit?')) {
+                habits = habits.filter(h => h.id !== id);
+                saveHabits();
+                renderHabits();
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            totalHabitsEl.textContent = habits.length;
+            completedTodayEl.textContent = habits.filter(h => h.completed).length;
+            currentStreakEl.textContent = habits.length > 0 ? Math.max(...habits.map(h => h.streak), 0) : 0;
+        }
+
+        function saveHabits() {
+            localStorage.setItem('thoughtfulLivingHabits', JSON.stringify(habits));
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function checkDayReset() {
+            const today = new Date().toDateString();
+            habits.forEach(habit => {
+                if (habit.lastCompleted && habit.lastCompleted !== today) {
+                    const lastDate = new Date(habit.lastCompleted);
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+
+                    if (lastDate.toDateString() !== yesterday.toDateString()) {
+                        habit.streak = 0;
+                    }
+                    habit.completed = false;
+                }
+            });
+            saveHabits();
+            renderHabits();
+            updateStats();
+        }
+
+        checkDayReset();
+    </script>
+</body>
+</html>
